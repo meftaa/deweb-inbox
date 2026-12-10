@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeWEB Inbox · demo forms</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121314);--card:light-dark(#fff,#1b1d1f);--ink:light-dark(#1b1c1d,#ecebe7);--mute:light-dark(#5f6468,#9aa0a6);--line:light-dark(#dedbd3,#2c2f33);--acc:light-dark(#0b6e4f,#4cc79a);--bad:light-dark(#b42318,#ff7b72)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}
+.mute{color:var(--mute)}code{overflow-wrap:anywhere;font-size:13px}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:18px}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,textarea,button{font:inherit;color:var(--ink)}
+input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
+textarea{min-height:110px}
+button{border:0;background:var(--acc);color:light-dark(#fff,#0c1a14);border-radius:8px;padding:10px 15px;min-height:44px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[data-deweb-status]{margin:0;font-size:14px}[data-deweb-status][data-kind=error]{color:var(--bad)}[data-deweb-status][data-kind=ok]{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+ <h1>Demo forms</h1>
+ <p class="mute">Each form sends an encrypted message to this inbox: <code id="target">DEMO_OWNER_ADDRESS</code></p>
+ <p class="mute">Open the dashboard that holds this inbox (its <strong>Try it on the demo page</strong> button brings you here) to watch submissions arrive. This is a demo: please don't enter real personal data.</p>
+ <div class="forms">
+  <form data-deweb-inbox="DEMO_OWNER_ADDRESS" data-form="waitlist" data-success="You are on the list.">
+   <h2>Waitlist</h2>
+   <label>Email <input name="email" type="email" required autocomplete="email"></label>
+   <button type="submit">Join the waitlist</button>
+  </form>
+  <form data-deweb-inbox="DEMO_OWNER_ADDRESS" data-form="feedback">
+   <h2>Feedback</h2>
+   <label>Name <input name="name" autocomplete="name"></label>
+   <label>Feedback <textarea name="message" required></textarea></label>
+   <button type="submit">Send feedback</button>
+  </form>
+  <form data-deweb-inbox="DEMO_OWNER_ADDRESS" data-form="contact">
+   <h2>Contact</h2>
+   <label>Name <input name="name" required autocomplete="name"></label>
+   <label>Email <input name="email" type="email" required autocomplete="email"></label>
+   <label>Message <textarea name="message" required></textarea></label>
+   <button type="submit">Send</button>
+  </form>
+ </div>
+</main>
+<script>
+{ // demo only: #to=<address> points every form at another inbox, e.g. the one you just created
+  const to = new URLSearchParams(location.hash.slice(1)).get('to');
+  if (to && /^key:0x[0-9a-f]{40}@[a-z0-9.-]+(:\d+)?$/.test(to)) {
+    document.querySelectorAll('form[data-deweb-inbox]').forEach((f) => (f.dataset.dewebInbox = to));
+    document.getElementById('target').textContent = to;
+  }
+}
+</script>
+<script>/*SNIPPET_JS*/</script>
+</body>
+</html>

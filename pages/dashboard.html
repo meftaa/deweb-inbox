@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeWEB Inbox · dashboard</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121314);--card:light-dark(#fff,#1b1d1f);--ink:light-dark(#1b1c1d,#ecebe7);--mute:light-dark(#5f6468,#9aa0a6);--line:light-dark(#dedbd3,#2c2f33);--acc:light-dark(#0b6e4f,#4cc79a);--warn:light-dark(#9a5b00,#f2b45a);--bad:light-dark(#b42318,#ff7b72)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 18px 60px;display:grid;gap:16px}
+h1{font-size:26px;margin:0}h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
+textarea{width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;min-height:190px}
+button{border:1px solid var(--acc);background:var(--acc);color:light-dark(#fff,#0c1a14);border-radius:8px;padding:9px 15px;min-height:44px;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--acc)}
+button.link{background:none;border:0;color:var(--acc);padding:4px 6px;min-height:0;font-weight:500}
+button.danger{color:var(--bad)}button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code.addr{display:block;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px}
+.warn{border-left:4px solid var(--warn);padding:10px 12px;background:color-mix(in srgb,var(--warn) 9%,transparent);border-radius:6px;margin-bottom:12px}
+#flash{position:sticky;top:8px;z-index:5;border-radius:8px;padding:10px 14px;background:var(--acc);color:light-dark(#fff,#0c1a14);font-weight:600}
+#flash[data-kind=error]{background:var(--bad)}
+#status[data-kind=error]{color:var(--bad)}#status[data-kind=warn]{color:var(--warn)}
+.folders button[aria-pressed=false]{background:transparent;color:var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sub{border-top:1px solid var(--line);padding:14px 0}
+.sub header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sub time{color:var(--mute);font-size:13px}
+.sub dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 4px}
+.sub dt{color:var(--mute);font-size:13px}.sub dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sub.is-spam{opacity:.75}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.tag.spam{color:var(--bad);border-color:currentColor}.tag.muted{color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>DeWEB Inbox</h1>
+  <p class="mute">Receive form submissions from your DeWEB site with no server: each one is end-to-end encrypted and sent over TapeRelay to an inbox only this browser can read.</p>
+ </header>
+ <div id="flash" role="status" hidden></div>
+
+ <section id="setup">
+  <h2>Create your inbox</h2>
+  <p>Pick a relay node. Creating the inbox makes a key pair in this browser and publishes only the public half. No wallet, gas or developer key.</p>
+  <div class="row"><label for="node" class="mute">Node</label><select id="node"></select><button id="create" type="button">Create inbox</button></div>
+  <h2 style="margin-top:22px">Or restore from a backup</h2>
+  <div class="row"><input id="restoreFile" type="file" accept=".json,application/json" aria-label="Backup file"><input id="restorePass" type="password" placeholder="Backup passphrase" aria-label="Backup passphrase" autocomplete="current-password"><button id="restore" type="button" class="ghost">Restore</button></div>
+ </section>
+
+ <div id="owner" class="grid2" hidden>
+  <section>
+   <h2>Your inbox address</h2>
+   <code class="addr" id="address"></code>
+   <div class="row" style="margin-top:10px"><button id="copyAddr" type="button" class="ghost">Copy address</button><button id="demoLink" type="button" class="ghost">Try it on the demo page</button></div>
+   <h2 style="margin-top:20px">Back up this inbox</h2>
+   <p class="warn" id="backupWarn"><strong>No backup yet.</strong> The keys exist only in this browser. If browser data is cleared or this device is lost, this inbox and every unread message in it are gone for good.</p>
+   <div class="row"><input id="pass" type="password" placeholder="Passphrase, 10+ characters" aria-label="Backup passphrase" autocomplete="new-password"><button id="backup" type="button">Download backup</button></div>
+   <p class="mute" style="margin-top:8px">The file is encrypted with your passphrase. Keep the two apart.</p>
+  </section>
+  <section>
+   <h2>Form snippet for your site</h2>
+   <div class="row" style="margin-bottom:10px"><label for="kind" class="mute">Form</label><select id="kind"><option value="contact">Contact</option><option value="waitlist">Waitlist</option><option value="feedback">Feedback</option></select><button id="copySnippet" type="button" class="ghost">Copy snippet</button></div>
+   <textarea id="snippet" readonly aria-label="Form snippet"></textarea>
+   <p class="mute" style="margin-top:8px">Paste it into your page. The script is inline and self-contained, as DeWEB requires. Add the script once per page, even with several forms.</p>
+  </section>
+ </div>
+
+ <section id="inbox" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+   <h2 style="margin:0">Submissions</h2>
+   <div class="row"><span id="status" class="mute" aria-live="polite"></span><button id="pull" type="button">Check now</button><label class="row mute" style="gap:6px"><input id="auto" type="checkbox" checked style="min-height:0"> every 30 s</label></div>
+  </div>
+  <p class="warn">Messages are deleted from the relay once read, so this dashboard saves them in this browser first. Open it in <strong>one tab on one device</strong>: a second copy would split your messages between them.</p>
+  <div class="row" style="margin-bottom:6px">
+   <div class="row folders" role="group" aria-label="Folder"><button id="f-inbox" type="button" aria-pressed="true">Inbox</button><button id="f-spam" type="button" aria-pressed="false">Spam</button><button id="f-all" type="button" aria-pressed="false">All</button></div>
+   <input id="q" type="search" placeholder="Search" aria-label="Search submissions" style="flex:1 1 180px">
+   <select id="formFilter" aria-label="Filter by form"></select>
+   <button id="csv" type="button" class="ghost">Export CSV</button><button id="json" type="button" class="ghost">Export JSON</button>
+  </div>
+  <p class="mute" id="usage" style="font-size:13px"></p>
+  <div id="list"></div>
+ </section>
+</main>
+<script>/*DASHBOARD_JS*/</script>
+</body>
+</html>

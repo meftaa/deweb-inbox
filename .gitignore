@@ -1,0 +1,20 @@
+# dependencies and local test output
+node_modules/
+test-results/
+
+# NEVER commit keys. Identity backups (even encrypted), raw identities, passphrases.
+*.backup.json
+*backup*.json
+*.identity.json
+*identity*.json
+*passphrase*
+*.key
+*.pem
+.env
+.env.*
+demo/demo-owner.backup.json
+demo/demo-owner.passphrase.txt
+
+# editor / OS
+.DS_Store
+Thumbs.db

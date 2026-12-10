@@ -1,0 +1,27 @@
+{
+  "name": "deweb-inbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Serverless form backend for TapeOut DeWEB sites, over TapeRelay end-to-end encrypted messaging.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node scripts/browser-e2e.mjs",
+    "check:single-file": "node scripts/check-single-file.mjs",
+    "bench": "node scripts/bench-pow.mjs",
+    "serve": "node scripts/serve.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "e2e": "node scripts/live-e2e.mjs"
+  },
+  "dependencies": {
+    "@taperelay/client": "0.1.0-test.132"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.52.0"
+  }
+}
